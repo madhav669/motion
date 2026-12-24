@@ -1,22 +1,19 @@
 // Re-export everything from framer-motion.
 //
-// `m` is aliased through a local binding so the module has an explicit
-// named export for IDE auto-import (see #3432). An
-// `export { m } from "framer-motion"` line, next to
-// `export * from "framer-motion"`, is a duplicate-source re-export pattern
-// that caused Next.js Turbopack to OOM during module-graph analysis (#3741).
-//
-// `motion`, `Reorder` and `preloadFeatures` come from another entry, so
-// they are plain re-exports. A local `const motion = ns.motion` here makes
-// webpack keep the whole namespace, drag code included, for every import
-// from this file. Named exports shadow the wildcard per the ES spec.
-import * as fm from "framer-motion"
+// `motion`, `Reorder`, `preloadFeatures`, and `m` are explicit named
+// re-exports from dedicated entries so IDEs auto-import them (see #3432)
+// without duplicating the `"framer-motion"` wildcard source (which caused
+// Next.js Turbopack to OOM during module-graph analysis in #3741) and
+// without a local `import * as fm` namespace binding (which forces webpack
+// and Rolldown with `strictExecutionOrder` to retain the full namespace,
+// including drag/layout code, on startup — see #4197).
+// Named exports shadow the wildcard per the ES spec.
 
 /**
  * `motion` components have animations and gestures from the start, and
  * fetch their layout and drag code the first time a component needs it.
  */
 export { motion, preloadFeatures, Reorder } from "framer-motion/async"
-export const m: typeof fm.m = fm.m
+export { m } from "framer-motion/m"
 
 export * from "framer-motion"
